@@ -1,0 +1,65 @@
+# config/limits_config.yaml
+# Counterparty Credit Risk Limits Configuration
+
+global_limits:
+  total_pfe_limit: 5_000_000_000
+  total_ee_limit: 2_500_000_000
+  concentration_limit_pct: 0.15  # Max 15% to single counterparty
+
+counterparties:
+  CP001:
+    name: "Global Bank A"
+    rating: "AA-"
+    sector: "Financial"
+    country: "US"
+    pfe_limit: 500_000_000
+    ee_limit: 250_000_000
+    notional_limit: 5_000_000_000
+    tenor_limit_years: 15
+
+  CP002:
+    name: "Euro Corp B"
+    rating: "BBB+"
+    sector: "Corporate"
+    country: "DE"
+    pfe_limit: 200_000_000
+    ee_limit: 100_000_000
+    notional_limit: 2_000_000_000
+    tenor_limit_years: 10
+
+  CP003:
+    name: "Asian Bank C"
+    rating: "A"
+    sector: "Financial"
+    country: "JP"
+    pfe_limit: 300_000_000
+    ee_limit: 150_000_000
+    notional_limit: 3_000_000_000
+    tenor_limit_years: 12
+
+breach_thresholds:
+  info: 0.80      # 80% utilization
+  warning: 0.95   # 95% utilization
+  breach: 1.00    # 100% utilization
+  critical: 1.10  # 110% utilization (overshoot)
+
+remediation_rules:
+  pfe_breach:
+    - action: "reduce_notional"
+      priority: 1
+    - action: "add_collateral"
+      priority: 2
+    - action: "shorten_mpor"
+      priority: 3
+    - action: "novate"
+      priority: 4
+  ee_breach:
+    - action: "add_collateral"
+      priority: 1
+    - action: "lower_threshold"
+      priority: 2
+  concentration_breach:
+    - action: "novate"
+      priority: 1
+    - action: "compression"
+      priority: 2
